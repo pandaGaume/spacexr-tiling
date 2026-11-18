@@ -54,6 +54,11 @@
             "import": "./dist/cube/index.js",
             "default": "./dist/cube/index.js"
         },
+        "./datasets": {
+            "types": "./dist/datasets/index.d.ts",
+            "import": "./dist/datasets/index.js",
+            "default": "./dist/datasets/index.js"
+        },
         "./mercator": {
             "types": "./dist/mercator/index.d.ts",
             "import": "./dist/mercator/index.js",
