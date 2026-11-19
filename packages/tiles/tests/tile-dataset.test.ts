@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
     CelestialTileSource,
+    DevelopmentDatasetError,
     TileHttpClient,
     WEB_MERCATOR_SCHEME,
     WebMercatorDatasetSource,
@@ -12,6 +13,7 @@ import {
     parseWebMercatorDataset,
     resolveTileTemplate,
     tileDatasetUrl,
+    tileDatasetUsage,
 } from "../src";
 
 /** A synthetic imagery pyramid on a sphere, over a rectangle. */
@@ -121,6 +123,17 @@ describe("loadTileDataset", () => {
         const fetcher = vi.fn(async () => new Response("", { status: 404 }));
         await expect(loadTileDataset("https://service.example.com/imagery.json", { fetch: fetcher, optional: true })).resolves.toBeUndefined();
         await expect(loadTileDataset("https://service.example.com/imagery.json", { fetch: fetcher })).rejects.toThrow("404");
+    });
+
+    it("refuses a descriptor for development only in production, and reads it otherwise", async () => {
+        const fetcher = vi.fn(async () => new Response(JSON.stringify({ ...IMAGERY, usage: "development" }), { status: 200 }));
+        await expect(loadTileDataset("https://service.example.com/imagery.json", { fetch: fetcher })).resolves.toBeDefined();
+        await expect(loadTileDataset("https://service.example.com/imagery.json", { fetch: fetcher, production: true })).rejects.toBeInstanceOf(DevelopmentDatasetError);
+        // A shipped copy may lose its tiles: it is refused for its usage before it is checked.
+        const stripped = vi.fn(async () => new Response(JSON.stringify({ scheme: WEB_MERCATOR_SCHEME, usage: "development" }), { status: 200 }));
+        await expect(loadTileDataset("https://service.example.com/imagery.json", { fetch: stripped, production: true })).rejects.toBeInstanceOf(DevelopmentDatasetError);
+        expect(tileDatasetUsage(IMAGERY)).toBe("public");
+        expect(() => tileDatasetUsage({ usage: "test" })).toThrow(RangeError);
     });
 
     it("refuses credentials in a URL", async () => {

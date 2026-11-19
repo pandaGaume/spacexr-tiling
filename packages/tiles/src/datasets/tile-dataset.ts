@@ -43,8 +43,37 @@ export function createTileDatasetSource(dataset: TileDataset | unknown, options:
     return isWebMercatorDataset(parsed) ? new WebMercatorDatasetSource(parsed, options) : new CelestialTileSource(parsed, options.client ? { client: options.client } : {});
 }
 
+/**
+ * What a descriptor may be used for, as its optional `usage` member says. `"development"` marks a source whose terms
+ * cover development only, such as tiles read straight from a commercial map service: an application must never ship it.
+ * Without the member, the descriptor is `"public"`.
+ */
+export type TileDatasetUsage = "public" | "development";
+
+/**
+ * The usage a descriptor declares.
+ *
+ * @throws RangeError When `usage` is neither `"public"` nor `"development"`.
+ */
+export function tileDatasetUsage(value: unknown): TileDatasetUsage {
+    const usage = typeof value === "object" && value !== null ? (value as Record<string, unknown>).usage : undefined;
+    if (usage === undefined || usage === "public") return "public";
+    if (usage === "development") return usage;
+    throw new RangeError(`Unknown dataset usage ${String(usage)}: expected "public" or "development".`);
+}
+
+/** The error of a descriptor refused because it is for development only and the application runs in production. */
+export class DevelopmentDatasetError extends Error {
+    constructor(readonly url: string) {
+        super(`${url} is for development only and is not used in production.`);
+        this.name = "DevelopmentDatasetError";
+    }
+}
+
 /** Options of {@link loadTileDataset}. */
 export interface ILoadTileDatasetOptions {
+    /** Whether the application runs in production: a descriptor for development only is then refused. */
+    production?: boolean;
     /** The fetch of the host; the global one by default. */
     fetch?: FetchFunction;
     /** Whether a descriptor answered 404 reads as absent instead of failing. */
@@ -70,7 +99,8 @@ export function resolveTileTemplate(template: string, descriptorUrl: string): st
  * the descriptor is checked on its scheme. This is the one loader the applications of SpaceXR share.
  *
  * @returns The descriptor, or `undefined` for a missing optional one.
- * @throws Error When the request fails, RangeError when the descriptor is invalid.
+ * @throws Error When the request fails, RangeError when the descriptor is invalid, {@link DevelopmentDatasetError}
+ *     when it is for development only and `production` is set.
  */
 export async function loadTileDataset(url: string, options: ILoadTileDatasetOptions = {}): Promise<TileDataset | undefined> {
     const fetcher = options.fetch ?? ((input: string, init?: RequestInit) => fetch(input, init));
@@ -80,6 +110,7 @@ export async function loadTileDataset(url: string, options: ILoadTileDatasetOpti
     if (options.optional && response.status === 404) return undefined;
     if (!response.ok) throw new Error(`${href} answered ${response.status}.`);
     const descriptor = (await response.json()) as Record<string, unknown>;
+    if (tileDatasetUsage(descriptor) === "development" && options.production) throw new DevelopmentDatasetError(href);
     if (typeof descriptor?.tiles === "string") descriptor.tiles = resolveTileTemplate(descriptor.tiles, href);
     return parseTileDataset(descriptor);
 }
