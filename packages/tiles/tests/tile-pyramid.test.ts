@@ -250,3 +250,29 @@ describe("TilePyramid retention", () => {
         expect(evicted).toEqual(["4/1/0", "4/2/0", "4/0/0"]);
     });
 });
+
+describe("TilePyramid invalidating an area", () => {
+    it("forgets the tiles the change affects, keeps the others, and reloads the forgotten ones", async () => {
+        const { loads, load } = recordingLoader();
+        const pyramid = new TilePyramid<string>({ load, maxLOD: 5 });
+        await pyramid.load({ lod: 2, x: 0, y: 0 });
+        await pyramid.load({ lod: 2, x: 3, y: 3 });
+        const forgotten = pyramid.invalidate((address) => address.x === 0);
+        expect(forgotten).toEqual([{ lod: 2, x: 0, y: 0 }]);
+        expect(pyramid.get({ lod: 2, x: 3, y: 3 })).toBe("2/3/3");
+        expect(pyramid.get({ lod: 2, x: 0, y: 0 })).toBeUndefined();
+        await pyramid.load({ lod: 2, x: 0, y: 0 });
+        await pyramid.load({ lod: 2, x: 3, y: 3 });
+        expect(loads).toEqual(["2/0/0", "2/3/3", "2/0/0"]);
+    });
+
+    it("does not keep a load started before the change", async () => {
+        let finish: (content: string) => void = () => undefined;
+        const pyramid = new TilePyramid<string>({ load: () => new Promise<string>((resolve) => (finish = resolve)), maxLOD: 5 });
+        const loading = pyramid.load({ lod: 1, x: 0, y: 0 });
+        pyramid.invalidate(() => true);
+        finish("before");
+        expect((await loading)?.content).toBe("before");
+        expect(pyramid.get({ lod: 1, x: 0, y: 0 })).toBeUndefined();
+    });
+});

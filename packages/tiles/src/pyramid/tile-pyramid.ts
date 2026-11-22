@@ -167,6 +167,23 @@ export class TilePyramid<T> {
         return deleted;
     }
 
+    /**
+     * Forgets the tiles whose data changed, such as those meeting an edited area: the next request of each loads it
+     * again, the other tiles stay cached. A load under way for one of them still answers its requests, but its content
+     * is not kept: it may predate the change.
+     *
+     * @returns The tiles forgotten.
+     */
+    public invalidate(affects: (address: ITileAddress) => boolean): ITileAddress[] {
+        const forgotten: ITileAddress[] = [];
+        for (const entry of [...this.entries.values()]) {
+            if (!affects(entry.address)) continue;
+            this.delete(entry.address);
+            forgotten.push({ ...entry.address });
+        }
+        return forgotten;
+    }
+
     private tile(address: ITileAddress, signal?: AbortSignal): Promise<T | undefined> {
         const tileKey = key(address);
         const cached = this.entries.get(tileKey);
