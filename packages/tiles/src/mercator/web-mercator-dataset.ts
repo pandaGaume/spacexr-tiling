@@ -135,6 +135,17 @@ export function parseWebMercatorDataset(value: unknown): IWebMercatorDataset {
     };
 }
 
+/**
+ * The JSON value of a Web Mercator dataset descriptor, as {@link parseWebMercatorDataset} reads it back: the members of
+ * the dataset, checked, with `extras` written as given (the parser keeps no member it does not know).
+ *
+ * @throws RangeError When a member is invalid, as {@link parseWebMercatorDataset} would report it.
+ */
+export function webMercatorDatasetDescriptor(dataset: Omit<IWebMercatorDataset, "scheme">, extras?: Record<string, unknown>): Record<string, unknown> {
+    const checked = parseWebMercatorDataset({ ...dataset, scheme: WEB_MERCATOR_SCHEME });
+    return { ...checked, ...(extras ? { extras } : {}) };
+}
+
 /** Options of {@link WebMercatorDatasetSource}. */
 export interface IWebMercatorDatasetSourceOptions {
     /** Shared client, or options used to create a dedicated one. */

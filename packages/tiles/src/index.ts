@@ -1,4 +1,5 @@
 export * from "./addressing";
+export * from "./bake";
 export * from "./cube";
 export * from "./datasets";
 export * from "./mercator";

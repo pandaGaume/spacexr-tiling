@@ -49,6 +49,11 @@
             "import": "./dist/addressing/index.js",
             "default": "./dist/addressing/index.js"
         },
+        "./bake": {
+            "types": "./dist/bake/index.d.ts",
+            "import": "./dist/bake/index.js",
+            "default": "./dist/bake/index.js"
+        },
         "./cube": {
             "types": "./dist/cube/index.d.ts",
             "import": "./dist/cube/index.js",
