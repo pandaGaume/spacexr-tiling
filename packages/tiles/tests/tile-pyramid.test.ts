@@ -146,6 +146,16 @@ describe("TilePyramid", () => {
         expect(loads).toEqual(["1/1/0"]);
     });
 
+    it("loads one tile itself, whatever tile serves its address, and shares it with the requests it serves", async () => {
+        const { loads, load } = recordingLoader();
+        // Every tile reads the tile two levels up, as a grid drawing part of a raster does.
+        const pyramid = new TilePyramid({ load, maxLOD: 6, servingLevel: (address) => Math.max(0, address.lod - 2) });
+        expect(await pyramid.loadTile({ lod: 3, x: 5, y: 2 })).toBe("3/5/2");
+        expect((await pyramid.load({ lod: 5, x: 20, y: 8 }))?.content).toBe("3/5/2");
+        expect(loads).toEqual(["3/5/2"]);
+        expect(await pyramid.loadTile({ lod: 7, x: 0, y: 0 })).toBe("7/0/0");
+    });
+
     it("loads each tile once and serves deeper tiles from their ancestor", async () => {
         const { loads, load } = recordingLoader();
         const pyramid = new TilePyramid({ load, maxLOD: 2 });
