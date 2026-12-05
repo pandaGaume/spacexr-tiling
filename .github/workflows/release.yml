@@ -1,0 +1,54 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.x
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Upgrade npm for trusted publishing
+        run: npm install -g npm@^11
+      - name: Verify that the tag matches the version of @spacexr/tiles
+        run: |
+          version="$(node -p "require('./packages/tiles/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version v${version}." >&2
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run check
+      # A version may already be on npm when it was published by hand before the tag was pushed:
+      # skip the upload then, and still create the GitHub release.
+      - name: Publish unless this version is already on npm
+        run: |
+          name="$(node -p "require('./packages/tiles/package.json').name")"
+          version="$(node -p "require('./packages/tiles/package.json').version")"
+          if npm view "${name}@${version}" version > /dev/null 2>&1; then
+            echo "${name}@${version} is already on npm; nothing to publish."
+          else
+            npm publish --workspace "${name}" --access public --provenance
+          fi
+      - name: Dump npm debug logs on failure
+        if: failure()
+        run: |
+          npm --version
+          npm config list
+          for f in "$HOME"/.npm/_logs/*.log; do
+            [ -f "$f" ] || continue
+            echo "----- $f -----"
+            cat "$f"
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
