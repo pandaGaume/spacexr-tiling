@@ -134,12 +134,24 @@ export class TilePyramid<T> {
      */
     public async load(address: ITileAddress, signal?: AbortSignal): Promise<ITilePyramidRegion<T> | undefined> {
         const area = this.areaOf(address);
-        const { prefetch = [] } = this.options;
-        const neighbors = (typeof prefetch === "function" ? prefetch(area.ancestor) : prefetch)
-            .map((position) => tileNeighborAddress(area.ancestor, position, { wrapX: this.options.wrapX ?? false }))
-            .filter((neighbor) => neighbor !== undefined);
-        const [content] = await Promise.all([this.tile(area.ancestor, signal), ...neighbors.map((neighbor) => this.tile(neighbor, signal).catch(() => undefined))]);
+        const content = await this.loadTile(area.ancestor, signal);
         return content === undefined ? undefined : { ...area, address: { ...address }, content };
+    }
+
+    /**
+     * Loads one tile of the pyramid itself, with its prefetched neighbours, whatever tile `servingLevel` would serve at
+     * its address: for contents made from other tiles of the pyramid, such as a tile generated from its parent.
+     *
+     * @param signal - Withdraws this request; see {@link load}.
+     * @returns Its content, or `undefined` when the pyramid has no tile there.
+     */
+    public async loadTile(address: ITileAddress, signal?: AbortSignal): Promise<T | undefined> {
+        const { prefetch = [] } = this.options;
+        const neighbors = (typeof prefetch === "function" ? prefetch(address) : prefetch)
+            .map((position) => tileNeighborAddress(address, position, { wrapX: this.options.wrapX ?? false }))
+            .filter((neighbor) => neighbor !== undefined);
+        const [content] = await Promise.all([this.tile(address, signal), ...neighbors.map((neighbor) => this.tile(neighbor, signal).catch(() => undefined))]);
+        return content;
     }
 
     /**
