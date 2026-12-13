@@ -5,7 +5,10 @@ import { CubeTileSurface } from "./cube-tile-surface";
 import { ReferenceSurface } from "../surface/reference-surface";
 
 /** Scheme of the datasets of this version of the specification. */
-export const CELESTIAL_CUBE_SCHEME = "spacexr-cube-equiangular/1";
+export const CELESTIAL_CUBE_SCHEME = "spacexr-cube-equiangular/v1";
+
+/** The same scheme as written before its version was explicit, still read as {@link CELESTIAL_CUBE_SCHEME}. */
+export const LEGACY_CELESTIAL_CUBE_SCHEME = "spacexr-cube-equiangular/1";
 
 /** A tile below which levels down to its own `maxLOD` are available, such as the polar caps of the Moon. */
 export interface ICelestialDatasetSubtree {
@@ -65,7 +68,8 @@ function level(value: Record<string, unknown>, name: string): number {
 export function parseCelestialDataset(value: unknown): ICelestialDataset {
     if (typeof value !== "object" || value === null || Array.isArray(value)) fail("the descriptor must be an object.");
     const source = value as Record<string, unknown>;
-    const scheme = text(source, "scheme");
+    const written = text(source, "scheme");
+    const scheme = written === LEGACY_CELESTIAL_CUBE_SCHEME ? CELESTIAL_CUBE_SCHEME : written;
     if (scheme !== CELESTIAL_CUBE_SCHEME) fail(`scheme ${scheme} is not supported, expected ${CELESTIAL_CUBE_SCHEME}.`);
     const radii = source.referenceRadii;
     if (!Array.isArray(radii) || radii.length !== 3 || radii.some((radius) => typeof radius !== "number" || !Number.isFinite(radius) || radius <= 0)) {

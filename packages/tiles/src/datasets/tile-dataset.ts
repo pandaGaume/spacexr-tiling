@@ -1,6 +1,7 @@
-import { CELESTIAL_CUBE_SCHEME, CelestialTileSource, parseCelestialDataset, type ICelestialDataset } from "../cube/celestial-dataset";
+import { CELESTIAL_CUBE_SCHEME, CelestialTileSource, LEGACY_CELESTIAL_CUBE_SCHEME, parseCelestialDataset, type ICelestialDataset } from "../cube/celestial-dataset";
 import {
     WEB_MERCATOR_SCHEME,
+    LEGACY_WEB_MERCATOR_SCHEME,
     WebMercatorDatasetSource,
     parseWebMercatorDataset,
     type IWebMercatorDataset,
@@ -24,8 +25,8 @@ export const TILE_DATASET_SCHEMES: readonly string[] = [CELESTIAL_CUBE_SCHEME, W
  */
 export function parseTileDataset(value: unknown): TileDataset {
     const scheme = typeof value === "object" && value !== null ? (value as Record<string, unknown>).scheme : undefined;
-    if (scheme === CELESTIAL_CUBE_SCHEME) return parseCelestialDataset(value);
-    if (scheme === WEB_MERCATOR_SCHEME) return parseWebMercatorDataset(value);
+    if (scheme === CELESTIAL_CUBE_SCHEME || scheme === LEGACY_CELESTIAL_CUBE_SCHEME) return parseCelestialDataset(value);
+    if (scheme === WEB_MERCATOR_SCHEME || scheme === LEGACY_WEB_MERCATOR_SCHEME) return parseWebMercatorDataset(value);
     throw new RangeError(`Unknown dataset scheme ${String(scheme)}: expected one of ${TILE_DATASET_SCHEMES.join(", ")}.`);
 }
 

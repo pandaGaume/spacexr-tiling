@@ -2,6 +2,7 @@ import { GeodeticSystem } from "@spacexr/geodesy";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+    CELESTIAL_CUBE_SCHEME,
     CelestialTileSource,
     DevelopmentDatasetError,
     TileHttpClient,
@@ -18,7 +19,7 @@ import {
 
 /** A synthetic imagery pyramid on a sphere, over a rectangle. */
 const IMAGERY = {
-    scheme: "spacexr-web-mercator/1",
+    scheme: "spacexr-web-mercator/v1",
     body: "Sphere",
     referenceRadii: [6371000, 6371000, 6371000],
     content: "imagery",
@@ -34,7 +35,7 @@ const IMAGERY = {
 };
 
 const CUBE = {
-    scheme: "spacexr-cube-equiangular/1",
+    scheme: "spacexr-cube-equiangular/v1",
     body: "Sphere",
     frame: "FIXED",
     referenceRadii: [1000, 1000, 1000],
@@ -77,6 +78,11 @@ describe("parseTileDataset", () => {
         expect(parseTileDataset(IMAGERY).scheme).toBe(WEB_MERCATOR_SCHEME);
         expect(parseTileDataset(CUBE).scheme).toBe(CUBE.scheme);
         expect(() => parseTileDataset({ ...CUBE, scheme: "other/1" })).toThrow("Unknown dataset scheme");
+    });
+
+    it("reads the schemes written before their version was explicit as the current ones", () => {
+        expect(parseTileDataset({ ...IMAGERY, scheme: "spacexr-web-mercator/1" }).scheme).toBe(WEB_MERCATOR_SCHEME);
+        expect(parseTileDataset({ ...CUBE, scheme: "spacexr-cube-equiangular/1" }).scheme).toBe(CELESTIAL_CUBE_SCHEME);
     });
 
     it("creates the source of the scheme", () => {

@@ -22,11 +22,11 @@ export function createSource(system: GeodeticSystem, urlTemplate: string) {
 
 ## Describe a dataset
 
-A provider is data, never code. A tile service publishes one descriptor per dataset, `elevation.json`, `imagery.json` or `normals.json`, on its tiling scheme: `spacexr-cube-equiangular/1` or `spacexr-web-mercator/1`. `loadTileDataset` reads any of them, resolves a relative `tiles` template against the descriptor URL, and checks it on its scheme; `createTileDatasetSource` gives its tile source. A source never requests a tile its descriptor does not declare.
+A provider is data, never code. A tile service publishes one descriptor per dataset, `elevation.json`, `imagery.json` or `normals.json`, on its tiling scheme: `spacexr-cube-equiangular/v1` or `spacexr-web-mercator/v1`. `loadTileDataset` reads any of them, resolves a relative `tiles` template against the descriptor URL, and checks it on its scheme; `createTileDatasetSource` gives its tile source. A source never requests a tile its descriptor does not declare.
 
 ```json
 {
-    "scheme": "spacexr-web-mercator/1",
+    "scheme": "spacexr-web-mercator/v1",
     "body": "Earth",
     "referenceRadii": [6378137, 6378137, 6356752.314245],
     "content": "imagery",
