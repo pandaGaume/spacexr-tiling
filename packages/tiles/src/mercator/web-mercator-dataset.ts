@@ -7,7 +7,10 @@ import { WebTileSource } from "../sources/web-tile-source";
 import { WebMercatorTileMetrics } from "./web-mercator-tile-metrics";
 
 /** Scheme of the Web Mercator datasets of this version of the specification. */
-export const WEB_MERCATOR_SCHEME = "spacexr-web-mercator/1";
+export const WEB_MERCATOR_SCHEME = "spacexr-web-mercator/v1";
+
+/** The same scheme as written before its version was explicit, still read as {@link WEB_MERCATOR_SCHEME}. */
+export const LEGACY_WEB_MERCATOR_SCHEME = "spacexr-web-mercator/1";
 
 /** What the tiles of a dataset hold. */
 export type TileDatasetContent = "elevation" | "imagery" | "normals";
@@ -90,7 +93,8 @@ function bounds(value: unknown): IDatasetBounds | undefined {
 export function parseWebMercatorDataset(value: unknown): IWebMercatorDataset {
     if (typeof value !== "object" || value === null || Array.isArray(value)) fail("the descriptor must be an object.");
     const source = value as Record<string, unknown>;
-    const scheme = text(source, "scheme");
+    const written = text(source, "scheme");
+    const scheme = written === LEGACY_WEB_MERCATOR_SCHEME ? WEB_MERCATOR_SCHEME : written;
     if (scheme !== WEB_MERCATOR_SCHEME) fail(`scheme ${scheme} is not supported, expected ${WEB_MERCATOR_SCHEME}.`);
     const radii = source.referenceRadii;
     if (!Array.isArray(radii) || radii.length !== 3 || radii.some((radius) => typeof radius !== "number" || !Number.isFinite(radius) || radius <= 0)) {

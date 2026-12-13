@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CELESTIAL_CUBE_SCHEME, CelestialTileSource, CubeFace, TileHttpClient, parseCelestialDataset } from "../src";
 
 const LOLA = {
-    scheme: "spacexr-cube-equiangular/1",
+    scheme: "spacexr-cube-equiangular/v1",
     body: "Moon",
     frame: "MOON_ME",
     referenceRadii: [1737400, 1737400, 1737400],
