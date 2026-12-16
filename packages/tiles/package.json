@@ -1,6 +1,6 @@
 {
     "name": "@spacexr/tiles",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Renderer-neutral tiling schemes of a body: tile addressing, neighbours and topologies, Web Mercator and equi-angular cube schemes, reference surfaces, tile pyramids, URL templates, HTTP tile sources and source reprojection.",
     "type": "module",
     "license": "Apache-2.0",
