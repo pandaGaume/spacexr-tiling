@@ -12,6 +12,7 @@ export default defineConfig({
         "pyramid/index": "src/pyramid/index.ts",
         "reprojection/index": "src/reprojection/index.ts",
         "sources/index": "src/sources/index.ts",
+        "vector/index": "src/vector/index.ts",
     },
     format: ["esm"],
     dts: true,
@@ -23,4 +24,7 @@ export default defineConfig({
     splitting: true,
     treeshake: true,
     external: ["@spacexr/geodesy"],
+    // Read by the MVT decoder of `vector`, from the sibling repository through the paths of tsconfig.json, and bundled until it
+    // is published on npm.
+    noExternal: ["@cyanmycelium/protobuf"],
 });

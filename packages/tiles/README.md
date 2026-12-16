@@ -52,7 +52,8 @@ A provider is data, never code. A tile service publishes one descriptor per data
 | `pyramid`      | `TilePyramid`, `ResidentTiles` and ancestor areas.                                                                           |
 | `sources`      | URL templates, `TileHttpClient`, `WebTileSource`.                                                                            |
 | `reprojection` | Source projections, source tile matrices, WMTS capabilities and the resampling of sources toward the cube.                   |
+| `vector`       | Vector tiles: MVT decoding, PMTiles archives, style and its configuration file. Not exported by the root entry point.        |
 
-The root entry point exports all of them. Physical radii and geodetic systems are explicit inputs. Raster registration is always declared: `area` describes pixel areas, `point` describes shared-edge samples. The 3D Tiles runtime composes these primitives with its own wire model; this package never imports it.
+The root entry point exports all of them but `vector` ([document](../../docs/vector.md)). Physical radii and geodetic systems are explicit inputs. Raster registration is always declared: `area` describes pixel areas, `point` describes shared-edge samples. The 3D Tiles runtime composes these primitives with its own wire model; this package never imports it.
 
 See [the architecture decision](../../docs/architecture.md).

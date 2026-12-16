@@ -84,6 +84,11 @@
             "import": "./dist/sources/index.js",
             "default": "./dist/sources/index.js"
         },
+        "./vector": {
+            "types": "./dist/vector/index.d.ts",
+            "import": "./dist/vector/index.js",
+            "default": "./dist/vector/index.js"
+        },
         "./surface": {
             "types": "./dist/surface/index.d.ts",
             "import": "./dist/surface/index.js",
