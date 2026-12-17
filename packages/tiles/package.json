@@ -1,6 +1,6 @@
 {
     "name": "@spacexr/tiles",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Renderer-neutral tiling schemes of a body: tile addressing, neighbours and topologies, Web Mercator and equi-angular cube schemes, reference surfaces, tile pyramids, URL templates, HTTP tile sources and source reprojection.",
     "type": "module",
     "license": "Apache-2.0",
@@ -84,6 +84,11 @@
             "import": "./dist/sources/index.js",
             "default": "./dist/sources/index.js"
         },
+        "./vector": {
+            "types": "./dist/vector/index.d.ts",
+            "import": "./dist/vector/index.js",
+            "default": "./dist/vector/index.js"
+        },
         "./surface": {
             "types": "./dist/surface/index.d.ts",
             "import": "./dist/surface/index.js",
@@ -104,6 +109,7 @@
         "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
     },
     "dependencies": {
+        "@cyanmycelium/protobuf": "0.1.1",
         "@spacexr/geodesy": "0.6.0"
     },
     "devDependencies": {

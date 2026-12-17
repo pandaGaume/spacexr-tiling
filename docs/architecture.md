@@ -24,6 +24,8 @@ The framework migration retired the cube from the generic packages. The cube is 
 
 The root entry point `@spacexr/tiles` exports all of them, as it did before the move.
 
+Added on 16 December 2026: `@spacexr/tiles/vector` holds the vector tiles (MVT decoding, PMTiles archives, their style and its configuration file), moved from `terrain-core` because they are tiles and not terrain. See [its document](vector.md). The root entry point does not export it: its decoder reads Protocol Buffers with `@cyanmycelium/protobuf`, the one dependency beyond `@spacexr/geodesy`, which the other entry points must not need.
+
 What stays out of `spacexr-tiling`:
 
 - **The 3D Tiles bridges.** A Web Mercator or cube tiling presented as an implicit 3D Tiles tileset in ECEF (`web-map.ts`, `cube-source.ts` of the runtime) depends on both 3D Tiles and a scheme. They go to `terrain-core`, next to the grid sources that use them.
@@ -46,7 +48,7 @@ spacexr-tiling (@spacexr/tiles)
    +--> spacexr-tile-service, spacexr-explorer
 ```
 
-`spacexr-tiling` depends on `@spacexr/geodesy` only. It never imports `3d-tiles-core`, `terrain-core` or a renderer.
+`spacexr-tiling` depends on `@spacexr/geodesy` only, and on `@cyanmycelium/protobuf`, from npm, in its `vector` entry point alone. It never imports `3d-tiles-core`, `terrain-core` or a renderer.
 
 ## Migration
 

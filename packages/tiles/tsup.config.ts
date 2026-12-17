@@ -12,6 +12,7 @@ export default defineConfig({
         "pyramid/index": "src/pyramid/index.ts",
         "reprojection/index": "src/reprojection/index.ts",
         "sources/index": "src/sources/index.ts",
+        "vector/index": "src/vector/index.ts",
     },
     format: ["esm"],
     dts: true,
@@ -22,5 +23,5 @@ export default defineConfig({
     outDir: "dist",
     splitting: true,
     treeshake: true,
-    external: ["@spacexr/geodesy"],
+    external: ["@cyanmycelium/protobuf", "@spacexr/geodesy"],
 });
