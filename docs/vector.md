@@ -68,7 +68,7 @@ const style = vectorStyleFromConfig(config);
 
 ## Protocol Buffers
 
-MVT is a Protocol Buffers encoding. The decoder reads it with `@cyanmycelium/protobuf` (`PBReader`), the wire reader of the sibling repository `cyan-protobuf`, requested for this work on 16 December 2026. It is the one dependency of this package beyond `@spacexr/geodesy`, used by this entry point alone. Until the package is published on npm it is not declared in `package.json`: `tsconfig.json` and `vitest.config.ts` read its source in the sibling repository and the build bundles it (`noExternal`). The root entry point does not export `vector`, so that a consumer reading the sources of the other entry points needs nothing of it. The limits of the reader on packed fields are raised to 16 000 000 elements, since one feature may hold more geometry commands than its default allows.
+MVT is a Protocol Buffers encoding. The decoder reads it with `@cyanmycelium/protobuf` (`PBReader`), the wire reader of the repository `cyan-protobuf`, requested for this work on 16 December 2026. It is the one dependency of this package beyond `@spacexr/geodesy`, used by this entry point alone. It is a dependency declared in `package.json`, at an exact version taken from npm since 17 December 2026; the build leaves it external, so `dist/vector` imports it. The root entry point does not export `vector`, so that the other entry points import nothing of it. The limits of the reader on packed fields are raised to 16 000 000 elements, since one feature may hold more geometry commands than its default allows.
 
 ## Checks
 

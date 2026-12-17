@@ -48,7 +48,7 @@ spacexr-tiling (@spacexr/tiles)
    +--> spacexr-tile-service, spacexr-explorer
 ```
 
-`spacexr-tiling` depends on `@spacexr/geodesy` only, and on `@cyanmycelium/protobuf` in its `vector` entry point. It never imports `3d-tiles-core`, `terrain-core` or a renderer.
+`spacexr-tiling` depends on `@spacexr/geodesy` only, and on `@cyanmycelium/protobuf`, from npm, in its `vector` entry point alone. It never imports `3d-tiles-core`, `terrain-core` or a renderer.
 
 ## Migration
 

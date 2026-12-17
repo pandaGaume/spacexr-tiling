@@ -23,8 +23,5 @@ export default defineConfig({
     outDir: "dist",
     splitting: true,
     treeshake: true,
-    external: ["@spacexr/geodesy"],
-    // Read by the MVT decoder of `vector`, from the sibling repository through the paths of tsconfig.json, and bundled until it
-    // is published on npm.
-    noExternal: ["@cyanmycelium/protobuf"],
+    external: ["@cyanmycelium/protobuf", "@spacexr/geodesy"],
 });

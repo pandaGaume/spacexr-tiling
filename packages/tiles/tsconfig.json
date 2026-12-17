@@ -17,10 +17,7 @@
         "importHelpers": true,
         "isolatedModules": true,
         "forceConsistentCasingInFileNames": true,
-        "resolveJsonModule": true,
-        "paths": {
-            "@cyanmycelium/protobuf": ["../../../cyan-protobuf/packages/protobuf/src/index.ts"]
-        }
+        "resolveJsonModule": true
     },
     "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts", "tsup.config.ts"],
     "exclude": ["node_modules", "dist", "coverage"]
